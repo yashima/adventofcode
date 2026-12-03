@@ -15,7 +15,7 @@ public class AdventOfCode {
         //
         generateDay("Day",currentDate.getDayOfMonth(),false);
         generateDay("DayTest", currentDate.getDayOfMonth(), true);
-        Day<?> toDay = Day.loadDayClass(2);
+        Day<?> toDay = Day.loadDayClass(currentDate.getDayOfMonth());
         runAllVariants(toDay);
 
     }
