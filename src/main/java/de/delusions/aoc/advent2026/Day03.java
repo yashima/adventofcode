@@ -16,7 +16,7 @@ public class Day03 extends Day<Integer> {
     final char TREE = '#';
 
     public Day03() {
-        super("Foggy Forest", 1,273,0,6013);
+        super("Foggy Forest", 1,273,0,972);
     }
 
 
@@ -52,16 +52,14 @@ public class Day03 extends Day<Integer> {
     }
 
     //Take every set of two trees and check if there are other trees that make it a square.
-    //how to avoid doubles? -> only consider try sets where the second tree is east or southeast of the original corner
-    //and because we already know the number of non-rotated squares make it southeast. no need to count more than we need
+    //how to avoid doubles? -> only consider tree pairs where the second tree is exactly southeast of the original corner
     Integer findMorePetrichor(Coordinates treeOne) {
         AtomicInteger squaresPerTree = new AtomicInteger(0);
-        int radius = 1;
-            trees.forEach( treeTwo -> {
-                if(isRotatedSquare(treeOne,treeTwo)){
-                    squaresPerTree.incrementAndGet();
-                }
-            });
+        trees.forEach(treeTwo -> {
+            if (isRotatedSquare(treeOne, treeTwo)) {
+                squaresPerTree.incrementAndGet();
+            }
+        });
         return squaresPerTree.get();
     }
 
@@ -78,6 +76,7 @@ public class Day03 extends Day<Integer> {
 
     /**
      * Finds the other two corners of a potential square and checks if they are valid
+     * Also checks if the second tree is southeast of the original one to avoid duplicate counts
      * @return true if this corner pair has two opposing corners for a rotated square
      */
     boolean isRotatedSquare(Coordinates treeOne,Coordinates treeTwo){
