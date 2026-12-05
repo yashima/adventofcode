@@ -18,8 +18,7 @@ public class Day04 extends Day<Integer> {
 
     @Override
     public Integer part1(Stream<String> input) {
-        String collect = input.collect(Collectors.joining());
-        return minPatternLength(collect);
+        return minPatternLength(input.collect(Collectors.joining()));
     }
 
     /**
@@ -39,13 +38,7 @@ public class Day04 extends Day<Integer> {
         return patternLength;
     }
 
-    /**
-     * Checks if the given patternlength could produce a barcode of the desired length: modulo must be zero.
-     * @return true if patternlength is a factor of the barcode.length, false if not
-     */
-    boolean isFit(String barcode,int patternLength){
-        return barcode.length() % patternLength == 0;
-    }
+
 
     /**
      * Check for collisions between repeating patterns by moving through the string and storing any non "wild"
