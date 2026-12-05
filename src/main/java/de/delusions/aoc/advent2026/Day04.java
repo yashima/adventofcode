@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 public class Day04 extends Day<Integer> {
 
     public Day04() {
-        super("", 16,8029,29,1605);
+        super("Perilous Pier" , 16,8029,29,1605);
     }
 
     @Override
