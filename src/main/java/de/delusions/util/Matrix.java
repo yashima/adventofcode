@@ -214,9 +214,17 @@ public class Matrix {
     }
 
     public List<Coordinates> findNeighbors(Coordinates coordinates) {
+        return findNeighbors(coordinates,Direction.values());
+    }
+
+    public List<Coordinates> findCardinalNeighbors(Coordinates coordinates) {
+       return findNeighbors(coordinates,Direction.cardinals());
+    }
+
+    public List<Coordinates> findNeighbors(Coordinates coordinates,Direction... directions) {
         if(isInTheMatrix(coordinates)) {
             List<Coordinates> neighbors = new ArrayList<>();
-            for(Direction d : Direction.values()) {
+            for(Direction d : directions) {
                 Coordinates neighbor = coordinates.moveTo(d);
                 if(isInTheMatrix(neighbor)) {
                     neighbors.add(neighbor);
@@ -297,9 +305,17 @@ public class Matrix {
     }
 
     public void setRowReverse(int x, int[] row) {
+        int[] rowCopy = row.clone();
         for (int y = 0; y < getYLength(); y++) {
-            matrix[x][getYLength() - y - 1] = row[y];
+            matrix[x][getYLength() - y - 1] = rowCopy[y];
         }
+    }
+
+    /**
+     * Mirror Flips the matrix in place using the indexed rows and cloning each before reverse filling it.
+     */
+    public void mirrorFlipByRows(){
+        this.indexedRows().forEach(ir -> this.setRowReverse(ir.index(), ir.row()));
     }
 
     public void setColumn(int y, int[] column, boolean fromTop) {
