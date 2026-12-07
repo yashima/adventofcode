@@ -98,7 +98,7 @@ public class Day07 extends Day<String> {
                 case AT -> coordinates();
                 case BETWEEN -> getBetween(refCoordinates[0],refCoordinates[1]);
                 case FROM -> refCoordinates[0].add(coordinates());
-                case PSEUDO -> coordinates();//TODO
+                case PSEUDO -> getPseudo(refCoordinates);
             };
         }
 
@@ -114,6 +114,22 @@ public class Day07 extends Day<String> {
             int my = (refCoordinate.getY() + refCoordinate1.getY()) / 2;
             return new Coordinates(mx,my);
         }
+
+        /**
+         * For part two try to evaluate the pseudo rules just like normal rules.
+         * @param refCoordinates the refs for this pseudo rule
+         * @return the coordinates where this pseudo rule is placed
+         */
+        private Coordinates getPseudo(Coordinates... refCoordinates){
+            //case 1: one ref then we have a distance and can just use add or minus?
+            if(refCoordinates.length==1){
+                return coordinates().subtract(refCoordinates[0]);
+            } else if(refCoordinates.length==2) {
+                //todo figure out the math for between
+            }
+            throw new IllegalStateException("We do not have Pseudorules for the 'at' type");
+        }
+
 
         /**
          * Figure out the coordinates for the rules referenced by this one.
@@ -139,23 +155,36 @@ public class Day07 extends Day<String> {
 
     @Override
     public String part1(Stream<String> input) {
+
         RULES_CACHE.clear();
-        List<Rule> rules = input.map(Rule::create).toList();
-        Set<String> rulesIds = rules.stream().map(Rule::id).collect(Collectors.toSet());
-        List<String> noRulesButRefs = RULES_CACHE.stream().filter(Predicate.not(rulesIds::contains)).toList();
-        for(Rule rule : rules){
+        List<Rule> rules = new ArrayList<>(input.map(Rule::create).toList());
 
-            if(rule.type()==RuleType.BETWEEN){
-
-            } else if(rule.type()==RuleType.FROM)
-            if(noRulesButRefs.contains(rule.refs()[0])){
-
-            }
-
-        }
+        rules.addAll(createPseudoRules(rules));
 
         Coordinates xCoords = getCoordinatesForRule("X",rules);
         return xCoords==null ? "" : String.format("%d,%d", xCoords.getX(),xCoords.getY());
+    }
+
+    private static List<Rule> createPseudoRules(List<Rule> rules) {
+        Set<String> rulesIds = rules.stream().map(Rule::id).collect(Collectors.toSet());
+        List<String> noRulesButRefs = RULES_CACHE.stream().filter(Predicate.not(rulesIds::contains)).toList();
+        List<Rule> pseudoRules = new ArrayList<>();
+        for(Rule rule : rules){
+
+            if(rule.type()==RuleType.BETWEEN){
+                if(noRulesButRefs.contains(rule.refs()[0])){
+                    pseudoRules.add(new Rule(rule.refs()[0],RuleType.PSEUDO,"",rule.coordinates(),rule.id(),rule.refs()[1]));
+                }
+                if(noRulesButRefs.contains(rule.refs()[1])){
+                    pseudoRules.add(new Rule(rule.refs()[1],RuleType.PSEUDO,"",rule.coordinates(),rule.id(),rule.refs()[0]));
+                }
+            } else if(rule.type()==RuleType.FROM){
+                if(noRulesButRefs.contains(rule.refs()[0])){
+                    pseudoRules.add(new Rule(rule.refs()[0],RuleType.PSEUDO,"",rule.coordinates(),rule.id()));
+                }
+            }
+        }
+        return pseudoRules;
     }
 
     /**

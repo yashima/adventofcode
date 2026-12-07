@@ -193,4 +193,13 @@ public class Coordinates {
     public Coordinates add(Coordinates coordinates) {
         return new Coordinates(getX()+coordinates.getX(),getY()+coordinates.getY());
     }
+
+    /**
+     * Allows simple subtraction of two coordinates by subtracting x and y to form a new pair
+     * @param coordinates the x and y to subtraction from the x and y of this
+     * @return a new pair of coordinates with the new coordinates
+     */
+    public Coordinates subtract(Coordinates coordinates){
+        return new Coordinates(getX()-coordinates.getX(),getY()-coordinates.getY());
+    }
 }
