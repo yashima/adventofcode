@@ -184,4 +184,13 @@ public class Coordinates {
     public String toString() {
         return "Coordinates{" + "x=" + x + ", y=" + y + (USE_FACING ? " " + facing.getCharacter() : "") + '}';
     }
+
+    /**
+     * Allows simple addition of two coordinates by adding x and y to form a new pair
+     * @param coordinates the x and y to add to the x and y of this
+     * @return a new pair of coordinates with the sum of x and y derived from the original pair
+     */
+    public Coordinates add(Coordinates coordinates) {
+        return new Coordinates(getX()+coordinates.getX(),getY()+coordinates.getY());
+    }
 }
