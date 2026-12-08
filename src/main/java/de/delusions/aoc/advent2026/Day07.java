@@ -125,7 +125,9 @@ public class Day07 extends Day<String> {
             if(refCoordinates.length==1){
                 return coordinates().subtract(refCoordinates[0]);
             } else if(refCoordinates.length==2) {
-                //todo figure out the math for between
+                int mx = refCoordinates[0].getX()*2 - refCoordinates[1].getX();
+                int my = refCoordinates[0].getY()*2 - refCoordinates[1].getY();
+                return new Coordinates(mx,my);
             }
             throw new IllegalStateException("We do not have Pseudorules for the 'at' type");
         }
