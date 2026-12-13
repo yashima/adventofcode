@@ -80,9 +80,15 @@ public class Day10 extends Day<Long> {
     //TODO: consider how to map visited coordinates and how to track that at least one robot can move in a given direction?
     //the stupid problem obviously wants the SHORTEST path. So we might end up dijkstra-ing this thing
     long findPath(List<Coordinates> robots, int steps, Matrix map,Set<Coordinates> visited){
-        //find out how to track visited because robots get stuck
+        //remove robots that have reached their shelter:
+        robots = robots.stream().filter( Predicate.not( robot -> map.getValue(robot)==SHELTER)).toList();
 
-        //remove robots that have reached shelter from further recursion
+        //all robots are safe
+        if(robots.isEmpty()){
+            return steps;
+        }
+
+        visited.addAll(robots);
 
         for(Direction dir : Direction.cardinals()){
             List<Coordinates> nexts = robots.stream().map( r -> makeValidRobotMove(r,dir,map)).toList();
