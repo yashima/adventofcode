@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 public class Day10 extends Day<Long> {
     public Day10() {
-        super("tag", 48384L, 0L, 46953553920L, 0L);
+        super("Icy Expanse", 48384L, 0L, 46953553920L, 0L);
     }
 
     static final char OBSTACLE = '#';
@@ -25,12 +25,12 @@ public class Day10 extends Day<Long> {
         Matrix world = createTheWorldMap(input);
         List<List<Coordinates>> robotsByRegion = groupRobotsByRegion(world);
 
+        //Oh noes, I have 2 loops! IDE complains O(n²) -> for very small n we really don't care.
         long worldResult = 1;
         for (List<Coordinates> region : robotsByRegion) {
             long regionResult = 0;
             for (Coordinates robot : region) {
                 long path = findPath(robot, 0, world, new HashSet<>());
-                System.out.println(robot + " -> " + path);
                 regionResult += path;
             }
             worldResult = worldResult * regionResult;
