@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 public class Day10 extends Day<Long> {
     public Day10() {
-        super("tag", 48384L, 0L, 0L, 0L);
+        super("tag", 48384L, 0L, 46953553920L, 0L);
     }
 
     static final char OBSTACLE = '#';
@@ -22,21 +22,11 @@ public class Day10 extends Day<Long> {
 
     @Override
     public Long part0(Stream<String> input) {
-        List<String> list = input.filter(Predicate.not(String::isBlank)).toList();
-        final int length = list.stream().max(Comparator.comparingInt(String::length)).orElseThrow().length();
-        Matrix world = Matrix.createFromStream(list.stream().map(l -> normalize(l, OBSTACLE, length)));
-        world.setObstacle(OBSTACLE);
-        world.setEmptyValue(EMPTY);
-        List<Coordinates> robots = world.findValues(ROBOT, false);
-        Map<Integer, List<Coordinates>> robotsByRegion = new HashMap<>();
-        for (Coordinates robot : robots) {
-            robotsByRegion.putIfAbsent(robot.getX(), new ArrayList<>());
-            robotsByRegion.get(robot.getX()).add(robot);
-            world.setValue(robot, EMPTY);
-        }
+        Matrix world = createTheWorldMap(input);
+        List<List<Coordinates>> robotsByRegion = groupRobotsByRegion(world);
 
         long worldResult = 1;
-        for (List<Coordinates> region : robotsByRegion.values()) {
+        for (List<Coordinates> region : robotsByRegion) {
             long regionResult = 0;
             for (Coordinates robot : region) {
                 long path = findPath(robot, 0, world, new HashSet<>());
@@ -49,18 +39,87 @@ public class Day10 extends Day<Long> {
         return worldResult;
     }
 
+
+    @Override
+    public Long part1(Stream<String> input) {
+        Matrix world = createTheWorldMap(input);
+        List<List<Coordinates>> robotsByRegion = groupRobotsByRegion(world);
+        long worldResult = 1;
+        for (List<Coordinates> region : robotsByRegion) {
+            long regionResult = findPath(region,0, world ,new HashSet<>());
+            worldResult = worldResult * regionResult;
+        }
+        return worldResult;
+    }
+
+
+    /**
+     * Finds the path to the SHELTER recursively using DFS for a single robot
+     *
+     * @param coordinates the current coordinates
+     * @param steps       the steps we have taken to make tracking easier
+     * @param map         the map we're on
+     * @param visited     places, we have been
+     * @return the result or -1 if we messed up
+     */
     long findPath(Coordinates coordinates, int steps, Matrix map, Set<Coordinates> visited) {
-        if (!visited.add(coordinates)) {return -1;}
-        if (map.getValue(coordinates) == SHELTER) {return steps;}
+        if (!visited.add(coordinates)) { return -1; }
+        //time to stop:
+        if (map.getValue(coordinates) == SHELTER) { return steps; }
 
         for (Coordinates neighbor : map.findCardinalNeighbors(coordinates)) {
             if (!visited.contains(neighbor) && !map.isObstacle(neighbor)) {
+                //the recursion:
                 long result = findPath(neighbor, steps + 1, map, visited);
                 if (result != -1) return result;
             }
         }
-
         return -1;
+    }
+
+    //TODO: consider how to map visited coordinates and how to track that at least one robot can move in a given direction?
+    long findPath(List<Coordinates> robots, int steps, Matrix map,Set<Coordinates> visited){
+        //find out how to track visited because robots get stuck
+
+        //remove robots that have reached shelter from further recursion
+
+        for(Direction dir : Direction.cardinals()){
+            List<Coordinates> next = robots.stream().map( r -> r.moveTo(dir)).toList();
+        }
+        return -1;
+    }
+
+    /**
+     * Gets a map of the robots grouped by their X coordinate (in each region in my input they start on the same X coordinate)
+     * -> X are lines in my matrices.
+     *
+     * @param world the world map to find the robots in
+     * @return a list of regions, each containing the region's robots.
+     */
+    private List<List<Coordinates>> groupRobotsByRegion(Matrix world) {
+        List<Coordinates> robots = world.findValues(ROBOT, false);
+        Map<Integer, List<Coordinates>> robotsByRegion = new HashMap<>();
+        for (Coordinates robot : robots) {
+            robotsByRegion.putIfAbsent(robot.getX(), new ArrayList<>());
+            robotsByRegion.get(robot.getX()).add(robot);
+            world.setValue(robot, EMPTY);
+        }
+        return new ArrayList<>(robotsByRegion.values());
+    }
+
+    /**
+     * Normalizes the input then creates the world matrix from the input, sets the OBSTACLE and EMPTY flags
+     *
+     * @param input the puzzleinput as a line by line stream
+     * @return the normalized matrix containing all the regions in one big worldmap
+     */
+    private Matrix createTheWorldMap(Stream<String> input) {
+        List<String> list = input.filter(Predicate.not(String::isBlank)).toList();
+        final int length = list.stream().max(Comparator.comparingInt(String::length)).orElseThrow().length();
+        Matrix world = Matrix.createFromStream(list.stream().map(l -> normalize(l, OBSTACLE, length)));
+        world.setObstacle(OBSTACLE);
+        world.setEmptyValue(EMPTY);
+        return world;
     }
 
 
@@ -78,10 +137,5 @@ public class Day10 extends Day<Long> {
             result.append(bufferCharacter);
         }
         return result.toString();
-    }
-
-    @Override
-    public Long part1(Stream<String> input) {
-        return 0L;
     }
 }
