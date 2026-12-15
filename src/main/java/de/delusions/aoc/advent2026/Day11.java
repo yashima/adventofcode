@@ -2,7 +2,10 @@ package de.delusions.aoc.advent2026;
 
 import de.delusions.util.Day;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 public class Day11 extends Day<Long> {
@@ -40,16 +43,14 @@ public class Day11 extends Day<Long> {
             };
         }
 
-        boolean isRevertExecutable(Long current) {
-            return true;
-        }
-
-        Long revertExecute(Long current) {
-            return switch (operator) {
+       void invertExecute(Long current,Set<Long> nextTargets) {
+            long invertedResult = switch (operator) {
                 case '+' -> current - change;
-                case '-' -> change + current;
+                case '-' -> change - current;
                 default -> throw new IllegalStateException("You done mistake");
             };
+           if(!isExecutable(current)) nextTargets.add(current); //add current to the list if it does not trigger execution by itself
+           if(isExecutable(invertedResult)) nextTargets.add(invertedResult); //if the inverted result from current triggers execution it is valid
         }
 
         @Override
@@ -87,22 +88,17 @@ public class Day11 extends Day<Long> {
 
     @Override
     public Long part1(Stream<String> input) {
-        List<AccumulatorStep> accumulator = input.map(AccumulatorStep::create).toList().reversed();
-
-        int acc = 412;
-        acc = acc < 460 ? acc + 48 : acc;
-        acc = 1538 - acc;
-        acc = acc > 1055 ? 2109 - acc : acc ;
-        acc = acc + 513;
-        acc = acc > 1554 ? acc + -8 : acc;
-        acc = 3937 - acc;
-        acc = acc > 2385 ? 4773 - acc : acc;
-        acc = acc > 2380 ? acc + 1 : acc;
-        acc = acc < 2382 ? 4765 - acc : acc;
-        acc = acc < 2384 ? acc + -1 : acc;
-        acc = acc < 2385 ? 4769 - acc : acc;
-        acc = acc + -359;
-        System.out.println(acc);
-        return 0L;
+        List<AccumulatorStep> accumulatorReverse = input.map(AccumulatorStep::create).toList().reversed();
+        Set<Long> targets = new HashSet<>();
+        targets.add(2026L);
+        Set<Long> nextTargets = new HashSet<>();
+        for(AccumulatorStep step : accumulatorReverse){
+            for(Long currentTarget: targets){
+                step.invertExecute(currentTarget,nextTargets);
+            }
+            targets = nextTargets;
+            nextTargets = new HashSet<>();
+        }
+        return (long) targets.size();
     }
 }
