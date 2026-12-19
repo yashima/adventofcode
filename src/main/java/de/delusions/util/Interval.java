@@ -11,12 +11,12 @@ public class Interval implements Comparable<Interval> {
 
     long upper;
 
-    public static Interval from(String input){
+    public static Interval from(String input) {
         return new Interval(input.split("-")[0], input.split("-")[1]);
     }
 
-    public static Interval fromUnordered(long x,long y){
-        return new Interval(Math.min(x,y), Math.max(x,y));
+    public static Interval fromUnordered(long x, long y) {
+        return new Interval(Math.min(x, y), Math.max(x, y));
     }
 
     public Interval(String lower, String upper) {
@@ -24,6 +24,9 @@ public class Interval implements Comparable<Interval> {
     }
 
     public Interval(long lower, long upper) {
+        if(lower>upper){
+            throw new IllegalStateException(String.format("Not a valid interval: [%d,%d]",lower,upper));
+        }
         this.lower = lower;
         this.upper = upper;
     }
@@ -40,7 +43,7 @@ public class Interval implements Comparable<Interval> {
      * Contains the value but does not include the boundary.
      */
     public boolean containsExclusive(long value) {
-       return this.lower < value && this.upper > value;
+        return this.lower < value && this.upper > value;
     }
 
     public boolean overlap(Interval bar) {
@@ -67,8 +70,8 @@ public class Interval implements Comparable<Interval> {
     }
 
     public Interval union(Interval bar) {
-        if (!overlap(bar)) {
-            throw new IllegalStateException("Can only make union of overlapping Interval");
+        if (!(overlap(bar) || adjacent(bar))) {
+            throw new IllegalStateException("Can only make union of overlapping or adjacent Interval");
         }
         return new Interval(Math.min(this.lower, bar.lower), Math.max(bar.upper, this.upper));
     }
@@ -124,4 +127,12 @@ public class Interval implements Comparable<Interval> {
         return new Interval(this.lower, this.upper);
     }
 
+    /**
+     * Checks if the two intervals are actually +/- 1 adjacent by upper or lower boundary
+     * @param interval
+     * @return
+     */
+    public boolean adjacent(Interval interval) {
+        return this.lower - 1 == interval.getUpper() || this.upper + 1 == interval.getLower();
+    }
 }
